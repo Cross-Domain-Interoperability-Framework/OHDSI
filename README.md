@@ -35,7 +35,8 @@ vocabulary set to `https://schema.org/` (unprefixed tokens). CDIF needs explicit
   `schema:additionalType: dcat:CatalogRecord`) with `schema:about` (→ the
   dataset), a harvest/transformation **note** (`schema:description`),
   `schema:sdDatePublished`, and **`dcterms:conformsTo`** →
-  `https://w3id.org/cdif/core/1.1` + `https://w3id.org/cdif/discovery/1.1`.
+  `https://w3id.org/cdif/core/1.1` + `https://w3id.org/cdif/discovery/1.1`
+  (+ `https://w3id.org/cdif/provenance/1.1` when provenance is emitted).
 - **License** — carried through; when the source states none, the OGC nil value
   `http://www.opengis.net/def/nil/OGC/0/missing` is emitted so the CDIF
   license-or-conditionsOfAccess requirement is met.
@@ -50,27 +51,54 @@ vocabulary set to `https://schema.org/` (unprefixed tokens). CDIF needs explicit
   `cdi:InstanceVariable`); stray whitespace in names/descriptions stripped and
   empty entries dropped.
 - **isBasedOn** — reduced to pure `{@id}` references (upstream lineage links).
-- **`about` (ETL events)** — the source's ETL pseudo-code events are placeholder
-  stubs (`"TODO"`, `"nan"`) and are **not** carried over (noted in the record).
+- **`about` (ETL events) → provenance** — each source doc has two `about`
+  Events: a `"Pseudo Code"`/`"TODO"` placeholder (dropped) and a **real ETL
+  action** naming the operation (`curl`/`wget`/`local`/`srtm_merge_and_crop`/…)
+  with `object` (upstream source), `instrument` (tool), and `result` (output).
+  The real action is mapped to a **cdifProv** `prov:wasGeneratedBy` activity
+  (default on; `--no-provenance` to skip):
 
-The output is **not** claimed as data_description or provenance: variables are
-plain PropertyValues, and no structured provenance activity is present.
+  | source `potentialAction` | cdifProv activity |
+  |---|---|
+  | `@type: Action` | `@type: ["prov:Activity","schema:Action"]` |
+  | `name` | `schema:name` (`"ETL: <op>"`) |
+  | `description` | `schema:description` |
+  | `object` (source) | `schema:object` → `{@id}` ref to the source URL |
+  | `instrument` (SoftwareApplication) | `prov:used[].schema:instrument` (a `schema:name` is derived from `featureList`, required by SHACL) |
+  | `result` (output) | `schema:result` → `{@id}` ref to the generated dataset |
+
+  `object`/`result` are emitted as `{@id}` references (not inline
+  `schema:Dataset` nodes) so they don't collide with the root Dataset during
+  discovery framing — matching the cdifProv example convention.
+
+The source's `"Pseudo Code"` event is the natural home for
+`schema:actionProcess` → `schema:HowTo`/`schema:step`, but it contains only
+`"TODO"`, so no step methodology is emitted. Variables remain plain
+`schema:PropertyValue`, so the document is **not** claimed as data_description.
 
 ## Validation status (16/16)
 
-Validated with the tools in `../validation`:
+Validated with the tools in `../validation` (discovery) and `../profile-provenance`:
 
-- **JSON Schema** (`CDIFDiscoverySchema.json`, via `tools/FrameAndValidate.py`):
-  **16/16 pass**.
-- **SHACL** (`ShaclValidation/CDIF-Discovery-Shapes.ttl`): **0 violations**.
-  Remaining Warnings/Info are advisory source-data-completeness recommendations
-  (non-URI `propertyID`s, missing variable descriptions, short names) — the same
-  profile as the validation repo's own passing corpus.
+- **Discovery** — JSON Schema (`CDIFDiscoverySchema.json` via
+  `tools/FrameAndValidate.py`): **16/16 pass**; SHACL
+  (`ShaclValidation/CDIF-Discovery-Shapes.ttl`): **0 violations**.
+- **Provenance** — JSON Schema (`cdifProvenanceStructuredSchema.json` via
+  `profile-provenance/FrameAndValidate.py`): **16/16 pass**; SHACL
+  (`profile-provenance/provenanceRules.shacl`): **0 violations**.
+
+Remaining Warnings/Info in both profiles are advisory source-data-completeness
+recommendations (non-URI `propertyID`s, missing variable descriptions, no
+instrument category vocabulary) — the same profile as the CDIF repos' own
+passing corpora.
 
 ```bash
-# from ../validation
+# discovery — from ../validation
 python tools/FrameAndValidate.py <file> -v --schema CDIFDiscoverySchema.json --frame CDIF-frame-2026.jsonld
 python ShaclValidation/ShaclJSONLDContext.py <file> ShaclValidation/CDIF-Discovery-Shapes.ttl
+# provenance — from ../profile-provenance
+python FrameAndValidate.py <file> -v
+python ../validation/ShaclValidation/ShaclJSONLDContext.py <file> provenanceRules.shacl
 ```
 
 ## Note on nested datasets

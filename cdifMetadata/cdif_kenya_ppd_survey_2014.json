@@ -474,6 +474,35 @@
       "schema:url": "https://gdsc.idsc.miami.edu/?collection=aphrc"
     }
   ],
+  "prov:wasGeneratedBy": [
+    {
+      "@type": [
+        "prov:Activity",
+        "schema:Action"
+      ],
+      "schema:name": "ETL: local",
+      "schema:description": "ETL process for Demographic, psychosocial and clinical factors associated with postpartum depression in Kenyan women",
+      "schema:object": {
+        "@id": "https://doi.org/10.1186/s12888-018-1904-7"
+      },
+      "prov:used": [
+        {
+          "schema:instrument": {
+            "@type": [
+              "schema:SoftwareApplication"
+            ],
+            "@id": "https://github.com/Geospatial-Digital-Special-Collections/tools",
+            "schema:featureList": "local",
+            "schema:downloadUrl": "https://github.com/Geospatial-Digital-Special-Collections/tools.git",
+            "schema:name": "GDSC ETL tools (local)"
+          }
+        }
+      ],
+      "schema:result": {
+        "@id": "https://gdsc.idsc.miami.edu/detail/kenya_ppd_survey_2014"
+      }
+    }
+  ],
   "schema:subjectOf": {
     "@id": "https://gdsc.idsc.miami.edu/detail/kenya_ppd_survey_2014#cdif-catalog-record",
     "@type": [
@@ -485,7 +514,7 @@
     "schema:about": {
       "@id": "https://gdsc.idsc.miami.edu/detail/kenya_ppd_survey_2014"
     },
-    "schema:description": "CDIF Discovery/Core metadata record for 'Demographic, psychosocial and clinical factors associated with postpartum depression in Kenyan women', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_kenya_ppd_survey_2014.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. ETL pseudo-code events (schema:about) from the source were not carried over; upstream lineage is retained via schema:isBasedOn where the source provided it.",
+    "schema:description": "CDIF metadata record for 'Demographic, psychosocial and clinical factors associated with postpartum depression in Kenyan women', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_kenya_ppd_survey_2014.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. The source ETL activity is carried as prov:wasGeneratedBy (schema:Action); the placeholder pseudo-code event was omitted. Upstream lineage is retained via schema:isBasedOn where the source provided it.",
     "schema:sdDatePublished": "2026-07-01",
     "schema:isBasedOn": {
       "@id": "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/data/kenya_ppd_survey_2014/meta_json-ld_kenya_ppd_survey_2014.json"
@@ -496,6 +525,9 @@
       },
       {
         "@id": "https://w3id.org/cdif/discovery/1.1"
+      },
+      {
+        "@id": "https://w3id.org/cdif/provenance/1.1"
       }
     ]
   }

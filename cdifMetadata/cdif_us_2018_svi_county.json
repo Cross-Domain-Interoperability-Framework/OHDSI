@@ -1565,6 +1565,35 @@
       ]
     }
   ],
+  "prov:wasGeneratedBy": [
+    {
+      "@type": [
+        "prov:Activity",
+        "schema:Action"
+      ],
+      "schema:name": "ETL: wget",
+      "schema:description": "ETL process for 2018 USA CDC Social Vulnerability Index (counties)",
+      "schema:object": {
+        "@id": "https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html"
+      },
+      "prov:used": [
+        {
+          "schema:instrument": {
+            "@type": [
+              "schema:SoftwareApplication"
+            ],
+            "@id": "https://github.com/Geospatial-Digital-Special-Collections/tools",
+            "schema:featureList": "wget",
+            "schema:downloadUrl": "https://github.com/Geospatial-Digital-Special-Collections/tools.git",
+            "schema:name": "GDSC ETL tools (wget)"
+          }
+        }
+      ],
+      "schema:result": {
+        "@id": "https://gdsc.idsc.miami.edu/detail/us_2018_svi_county"
+      }
+    }
+  ],
   "schema:subjectOf": {
     "@id": "https://gdsc.idsc.miami.edu/detail/us_2018_svi_county#cdif-catalog-record",
     "@type": [
@@ -1576,7 +1605,7 @@
     "schema:about": {
       "@id": "https://gdsc.idsc.miami.edu/detail/us_2018_svi_county"
     },
-    "schema:description": "CDIF Discovery/Core metadata record for '2018 USA CDC Social Vulnerability Index (counties)', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_us_2018_svi_county.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. ETL pseudo-code events (schema:about) from the source were not carried over; upstream lineage is retained via schema:isBasedOn where the source provided it.",
+    "schema:description": "CDIF metadata record for '2018 USA CDC Social Vulnerability Index (counties)', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_us_2018_svi_county.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. The source ETL activity is carried as prov:wasGeneratedBy (schema:Action); the placeholder pseudo-code event was omitted. Upstream lineage is retained via schema:isBasedOn where the source provided it.",
     "schema:sdDatePublished": "2026-07-01",
     "schema:isBasedOn": {
       "@id": "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/data/us_2018_svi_county/meta_json-ld_us_2018_svi_county.json"
@@ -1587,6 +1616,9 @@
       },
       {
         "@id": "https://w3id.org/cdif/discovery/1.1"
+      },
+      {
+        "@id": "https://w3id.org/cdif/provenance/1.1"
       }
     ]
   }

@@ -17,9 +17,15 @@ cdifDiscovery (https://w3id.org/cdif/discovery/1.1). The per-variable
 `variableMeasured` entries are plain schema:PropertyValue (discovery level, not
 cdi:InstanceVariable), so the document is not claimed as data_description.
 
+By default the source ETL `about` action (its object/instrument/result) is also
+mapped to a cdifProv `prov:wasGeneratedBy` activity and the document additionally
+declares cdifProvenance (https://w3id.org/cdif/provenance/1.1). Disable with
+`--no-provenance`.
+
 Usage:
     python harvest_ohdsi_to_cdif.py            # convert OHDSIMetadata/ -> cdifMetadata/
     python harvest_ohdsi_to_cdif.py -i IN -o OUT
+    python harvest_ohdsi_to_cdif.py --no-provenance   # discovery + core only
 """
 import argparse
 import datetime
@@ -36,6 +42,7 @@ SRC_RAW = "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/da
 
 CDIF_CORE = "https://w3id.org/cdif/core/1.1"
 CDIF_DISCOVERY = "https://w3id.org/cdif/discovery/1.1"
+CDIF_PROVENANCE = "https://w3id.org/cdif/provenance/1.1"
 
 # CDIF-standard placeholder for "license not stated" (OGC nil value).
 LICENSE_MISSING = "http://www.opengis.net/def/nil/OGC/0/missing"
@@ -247,14 +254,87 @@ def convert_distribution(dist):
     return out
 
 
-def build_catalog_record(source_id, table_id, name, sd_date, source_filename):
+def find_etl_action(src):
+    """Return the source ETL potentialAction that carries real provenance.
+
+    Each source doc has two `about` Events: a "Pseudo Code"/"TODO" placeholder
+    and a real ETL action naming the operation (curl/wget/...) with object
+    (upstream source), instrument (tool), and result (output). Return the latter.
+    """
+    for event in src.get("about", []):
+        if not isinstance(event, dict):
+            continue
+        pa = event.get("potentialAction")
+        if isinstance(pa, dict) and pa.get("object") and pa.get("instrument") \
+                and pa.get("result"):
+            return pa
+    return None
+
+
+def _instrument_name(instr):
+    """Derive a name for the ETL tool (source instrument has no schema:name)."""
+    if instr.get("name"):
+        return instr["name"]
+    command = instr.get("featureList")
+    return f"GDSC ETL tools ({command})" if command else "GDSC ETL tools"
+
+
+def build_provenance_activity(pa, dataset_id):
+    """Map a source ETL potentialAction to a cdifProv wasGeneratedBy Activity.
+
+        Action           -> ["prov:Activity", "schema:Action"]
+        name             -> schema:name ("ETL: <operation>")
+        description      -> schema:description
+        object (source)  -> schema:object   (reference to the upstream source URL)
+        instrument       -> prov:used[].schema:instrument (name ensured)
+        result (output)  -> schema:result   (reference to the generated dataset)
+
+    object/result are emitted as {@id} references, not inline schema:Dataset
+    nodes: the cdifProv convention keeps activity entities as references so they
+    don't collide with the root schema:Dataset during discovery framing.
+    """
+    instrument = convert(pa["instrument"])
+    if not instrument.get("schema:name"):
+        instrument["schema:name"] = _instrument_name(pa["instrument"])
+
+    activity = {
+        "@type": ["prov:Activity", "schema:Action"],
+        "schema:name": "ETL: " + pa.get("name", "process"),
+    }
+    if pa.get("description"):
+        activity["schema:description"] = pa["description"]
+
+    source = pa.get("object") or {}
+    source_ref = source.get("@id") or source.get("url")
+    if source_ref:
+        activity["schema:object"] = {"@id": source_ref}
+
+    activity["prov:used"] = [{"schema:instrument": instrument}]
+    activity["schema:result"] = {"@id": dataset_id}
+    return activity
+
+
+def build_catalog_record(source_id, table_id, name, sd_date, source_filename,
+                         with_provenance):
+    if with_provenance:
+        prov_note = (
+            "The source ETL activity is carried as prov:wasGeneratedBy "
+            "(schema:Action); the placeholder pseudo-code event was omitted."
+        )
+        conforms = [CDIF_CORE, CDIF_DISCOVERY, CDIF_PROVENANCE]
+    else:
+        prov_note = (
+            "ETL pseudo-code events (schema:about) from the source were not "
+            "carried over."
+        )
+        conforms = [CDIF_CORE, CDIF_DISCOVERY]
+
     note = (
-        f"CDIF Discovery/Core metadata record for '{name}', harvested from the "
-        f"OHDSI gaiaCatalog datastore ({source_filename}) published by the "
-        f"University of Miami Geospatial Digital Special Collections (GDSC), and "
-        f"transformed to the CDIF Core and Discovery profiles. ETL pseudo-code "
-        f"events (schema:about) from the source were not carried over; upstream "
-        f"lineage is retained via schema:isBasedOn where the source provided it."
+        f"CDIF metadata record for '{name}', harvested from the OHDSI "
+        f"gaiaCatalog datastore ({source_filename}) published by the University "
+        f"of Miami Geospatial Digital Special Collections (GDSC), and transformed "
+        f"to the CDIF Core and Discovery profiles. {prov_note} Upstream lineage "
+        f"is retained via schema:isBasedOn where the source provided it."
     )
     return {
         "@id": source_id + "#cdif-catalog-record",
@@ -264,14 +344,11 @@ def build_catalog_record(source_id, table_id, name, sd_date, source_filename):
         "schema:description": note,
         "schema:sdDatePublished": sd_date,
         "schema:isBasedOn": {"@id": f"{SRC_RAW}/{table_id}/{source_filename}"},
-        "dcterms:conformsTo": [
-            {"@id": CDIF_CORE},
-            {"@id": CDIF_DISCOVERY},
-        ],
+        "dcterms:conformsTo": [{"@id": uri} for uri in conforms],
     }
 
 
-def convert_document(src, source_filename, harvest_date):
+def convert_document(src, source_filename, harvest_date, provenance=True):
     source_id = src["@id"]
     table_id = source_id.rstrip("/").split("/")[-1]
     name = src.get("name", table_id)
@@ -341,8 +418,13 @@ def convert_document(src, source_filename, harvest_date):
     if dist:
         doc["schema:distribution"] = dist
 
+    etl_action = find_etl_action(src) if provenance else None
+    if etl_action:
+        doc["prov:wasGeneratedBy"] = [build_provenance_activity(etl_action, source_id)]
+
     doc["schema:subjectOf"] = build_catalog_record(
-        source_id, table_id, name, harvest_date, source_filename
+        source_id, table_id, name, harvest_date, source_filename,
+        with_provenance=bool(etl_action),
     )
     return doc
 
@@ -352,6 +434,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("-i", "--indir", default=str(here / "OHDSIMetadata"))
     ap.add_argument("-o", "--outdir", default=str(here / "cdifMetadata"))
+    ap.add_argument("--provenance", action=argparse.BooleanOptionalAction,
+                    default=True,
+                    help="map the source ETL action to prov:wasGeneratedBy and "
+                         "declare the CDIF provenance profile (default: on)")
     args = ap.parse_args()
 
     indir = pathlib.Path(args.indir)
@@ -367,7 +453,7 @@ def main():
     for f in files:
         src = json.loads(f.read_text(encoding="utf-8"))
         table_id = f.stem.replace("meta_json-ld_", "")
-        doc = convert_document(src, f.name, harvest_date)
+        doc = convert_document(src, f.name, harvest_date, provenance=args.provenance)
         out = outdir / f"cdif_{table_id}.json"
         out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"  {f.name} -> {out.name}")

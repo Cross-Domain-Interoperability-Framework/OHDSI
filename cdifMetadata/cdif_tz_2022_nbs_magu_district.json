@@ -175,6 +175,35 @@
       ]
     }
   ],
+  "prov:wasGeneratedBy": [
+    {
+      "@type": [
+        "prov:Activity",
+        "schema:Action"
+      ],
+      "schema:name": "ETL: subset",
+      "schema:description": "Custom ETL process for Tanzania 2022 Magu District (NBS)",
+      "schema:object": {
+        "@id": "https://microdata.nbs.go.tz/index.php/catalog/49/related-materials"
+      },
+      "prov:used": [
+        {
+          "schema:instrument": {
+            "@type": [
+              "schema:SoftwareApplication"
+            ],
+            "@id": "https://github.com/Geospatial-Digital-Special-Collections/tools",
+            "schema:featureList": "reg_code;=;'19';AND dist_code;=;'02'",
+            "schema:downloadUrl": "https://github.com/Geospatial-Digital-Special-Collections/tools.git",
+            "schema:name": "GDSC ETL tools (reg_code;=;'19';AND dist_code;=;'02')"
+          }
+        }
+      ],
+      "schema:result": {
+        "@id": "https://gdsc.idsc.miami.edu/detail/tz_2022_nbs_magu_district"
+      }
+    }
+  ],
   "schema:subjectOf": {
     "@id": "https://gdsc.idsc.miami.edu/detail/tz_2022_nbs_magu_district#cdif-catalog-record",
     "@type": [
@@ -186,7 +215,7 @@
     "schema:about": {
       "@id": "https://gdsc.idsc.miami.edu/detail/tz_2022_nbs_magu_district"
     },
-    "schema:description": "CDIF Discovery/Core metadata record for 'Tanzania 2022 Magu District (NBS)', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_tz_2022_nbs_magu_district.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. ETL pseudo-code events (schema:about) from the source were not carried over; upstream lineage is retained via schema:isBasedOn where the source provided it.",
+    "schema:description": "CDIF metadata record for 'Tanzania 2022 Magu District (NBS)', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_tz_2022_nbs_magu_district.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. The source ETL activity is carried as prov:wasGeneratedBy (schema:Action); the placeholder pseudo-code event was omitted. Upstream lineage is retained via schema:isBasedOn where the source provided it.",
     "schema:sdDatePublished": "2026-07-01",
     "schema:isBasedOn": {
       "@id": "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/data/tz_2022_nbs_magu_district/meta_json-ld_tz_2022_nbs_magu_district.json"
@@ -197,6 +226,9 @@
       },
       {
         "@id": "https://w3id.org/cdif/discovery/1.1"
+      },
+      {
+        "@id": "https://w3id.org/cdif/provenance/1.1"
       }
     ]
   }
