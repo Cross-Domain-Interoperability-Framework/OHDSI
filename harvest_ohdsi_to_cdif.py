@@ -339,7 +339,7 @@ def build_catalog_record(source_id, table_id, name, sd_date, source_filename,
     return {
         "@id": source_id + "#cdif-catalog-record",
         "@type": ["schema:Dataset"],
-        "schema:additionalType": ["dcat:CatalogRecord"],
+        "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
         "schema:about": {"@id": source_id},
         "schema:description": note,
         "schema:sdDatePublished": sd_date,

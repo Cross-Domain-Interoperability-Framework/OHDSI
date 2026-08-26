@@ -1600,13 +1600,15 @@
       "schema:Dataset"
     ],
     "schema:additionalType": [
-      "dcat:CatalogRecord"
+      {
+        "@id": "dcat:CatalogRecord"
+      }
     ],
     "schema:about": {
       "@id": "https://gdsc.idsc.miami.edu/detail/us_2018_svi_county"
     },
     "schema:description": "CDIF metadata record for '2018 USA CDC Social Vulnerability Index (counties)', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_us_2018_svi_county.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. The source ETL activity is carried as prov:wasGeneratedBy (schema:Action); the placeholder pseudo-code event was omitted. Upstream lineage is retained via schema:isBasedOn where the source provided it.",
-    "schema:sdDatePublished": "2026-07-01",
+    "schema:sdDatePublished": "2026-08-26",
     "schema:isBasedOn": {
       "@id": "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/data/us_2018_svi_county/meta_json-ld_us_2018_svi_county.json"
     },

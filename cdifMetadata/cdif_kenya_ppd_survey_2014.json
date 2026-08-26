@@ -509,13 +509,15 @@
       "schema:Dataset"
     ],
     "schema:additionalType": [
-      "dcat:CatalogRecord"
+      {
+        "@id": "dcat:CatalogRecord"
+      }
     ],
     "schema:about": {
       "@id": "https://gdsc.idsc.miami.edu/detail/kenya_ppd_survey_2014"
     },
     "schema:description": "CDIF metadata record for 'Demographic, psychosocial and clinical factors associated with postpartum depression in Kenyan women', harvested from the OHDSI gaiaCatalog datastore (meta_json-ld_kenya_ppd_survey_2014.json) published by the University of Miami Geospatial Digital Special Collections (GDSC), and transformed to the CDIF Core and Discovery profiles. The source ETL activity is carried as prov:wasGeneratedBy (schema:Action); the placeholder pseudo-code event was omitted. Upstream lineage is retained via schema:isBasedOn where the source provided it.",
-    "schema:sdDatePublished": "2026-07-01",
+    "schema:sdDatePublished": "2026-08-26",
     "schema:isBasedOn": {
       "@id": "https://raw.githubusercontent.com/OHDSI/gaiaCatalog/main/datastore/data/kenya_ppd_survey_2014/meta_json-ld_kenya_ppd_survey_2014.json"
     },
