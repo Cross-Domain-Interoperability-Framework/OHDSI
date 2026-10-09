@@ -14,7 +14,7 @@ Target profiles: **cdifCore + cdifDiscovery + cdifProvenance**.
 
 | Path | Role |
 |------|------|
-| `harvest_ohdsi_to_cdif.py` | The converter (single, self-contained script) |
+| *(moved)* | The converter is now `harvesters/harvest_ohdsi_to_cdif.py` in the [`converters`](https://github.com/Cross-Domain-Interoperability-Framework/converters) repo |
 | `OHDSIMetadata/` | Source `meta_json-ld_{table_id}.json` (16 datasets, as harvested) |
 | `cdifMetadata/` | Output `cdif_{table_id}.json` (generated — do not hand-edit) |
 | `README.md` | Human-facing description + full mapping table + validation status |
@@ -25,10 +25,12 @@ the converter and regenerate, or the next run will silently overwrite your edits
 
 ## How to run
 
+From a `converters` checkout beside this repository:
+
 ```bash
-python harvest_ohdsi_to_cdif.py                 # OHDSIMetadata/ -> cdifMetadata/ (provenance on)
-python harvest_ohdsi_to_cdif.py --no-provenance # discovery + core only
-python harvest_ohdsi_to_cdif.py -i IN -o OUT    # custom dirs
+python harvesters/harvest_ohdsi_to_cdif.py                 # ../OHDSI/OHDSIMetadata/ -> ../OHDSI/cdifMetadata/ (provenance on)
+python harvesters/harvest_ohdsi_to_cdif.py --no-provenance # discovery + core only
+python harvesters/harvest_ohdsi_to_cdif.py -i IN -o OUT    # custom dirs
 ```
 
 Dependencies (for the converter): none beyond the Python 3.9+ standard library.

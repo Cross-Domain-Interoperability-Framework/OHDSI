@@ -11,12 +11,14 @@ GDSC**) and converts it to **CDIF Core + Discovery** JSON-LD.
 |--------|----------|
 | `OHDSIMetadata/` | Source `meta_json-ld_{table_id}.json` files as fetched from gaiaCatalog (16 datasets) |
 | `cdifMetadata/`  | Converted `cdif_{table_id}.json` — CDIF Discovery + Core conformant |
-| `harvest_ohdsi_to_cdif.py` | The converter |
-
-Run:
+The converter, `harvest_ohdsi_to_cdif.py`, now lives in the
+[`converters`](https://github.com/Cross-Domain-Interoperability-Framework/converters) repo as
+`harvesters/harvest_ohdsi_to_cdif.py`. This repository keeps the corpus. Run it
+from a `converters` checkout beside this one; by default it reads and writes the
+two folders above:
 
 ```bash
-python harvest_ohdsi_to_cdif.py     # OHDSIMetadata/ -> cdifMetadata/
+python harvesters/harvest_ohdsi_to_cdif.py     # ../OHDSI/OHDSIMetadata/ -> ../OHDSI/cdifMetadata/
 ```
 
 ## What the converter does
